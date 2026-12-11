@@ -1,0 +1,15 @@
+{
+  "name": "mall-atrium-guide-secure",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "单机版购物中心中庭导览大屏 + 排期审核端：白名单视觉参数、应急标识置顶、零外域请求、追加封存台账",
+  "scripts": {
+    "start": "node server/server.js",
+    "verify": "node test/verify.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED"
+}

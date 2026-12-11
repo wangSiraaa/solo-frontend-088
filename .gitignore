@@ -1,0 +1,9 @@
+# 运行期数据（台账 / 临时数据目录），版本库仅留源档
+/data/
+# 本机浏览器核验环境（Playwright/解压依赖），不属源档
+/.verify-env/
+/test/.shots/
+*.log
+node_modules/
+test/.verify-report.json
+.DS_Store

@@ -1,0 +1,370 @@
+/* 中环广场中庭导览大屏 —— 精简导览墙初始样式（不含调试套件）。
+   三条底线之「应急标识任意坐标探测稳固置顶」由 #safety-layer 承担：
+   根级最大 z-index + 独立堆叠上下文；48 格墙与其攻击层都被限制在更低堆叠层。 */
+
+:root {
+  --safety-z: 2147483647;
+  --ink: #e8eef7;
+  --muted: rgba(226, 232, 240, 0.72);
+  --line: rgba(148, 163, 184, 0.18);
+  --wall-top: 64px;
+  --wall-side: 52px;
+  --wall-bottom: 34px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #070b14;
+  color: var(--ink);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC",
+    "Source Han Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button { font-family: inherit; }
+
+.screen {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(1200px 700px at 18% -10%, rgba(37, 99, 235, 0.20), transparent 60%),
+    radial-gradient(1000px 640px at 92% 0%, rgba(16, 185, 129, 0.14), transparent 55%),
+    radial-gradient(900px 900px at 50% 118%, rgba(124, 58, 237, 0.16), transparent 60%),
+    linear-gradient(180deg, #0a1120 0%, #070b14 100%);
+}
+
+/* 背景细网格（纯 CSS，无图片请求） */
+.screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+}
+
+/* ============ 48 格导览墙 ============ */
+.wall {
+  position: fixed;
+  top: var(--wall-top);
+  left: var(--wall-side);
+  right: var(--wall-side);
+  bottom: var(--wall-bottom);
+  z-index: 1; /* 形成独立堆叠上下文：墙内任何 z-index 都无法越过根级安全层 */
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  padding: 2px;
+}
+
+.booth-card {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  transition: box-shadow 160ms ease, transform 160ms ease;
+}
+
+.booth-card:hover {
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+.booth-art {
+  position: absolute;
+  right: -6%;
+  bottom: -10%;
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+  opacity: 0.20;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.booth-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(160deg, rgba(0, 0, 0, 0.05) 0%, rgba(0, 0, 0, 0.28) 55%, rgba(0, 0, 0, 0.62) 100%);
+  pointer-events: none;
+}
+
+.booth-body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  flex: 1;
+}
+
+.booth-topline {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.booth-code {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  flex: 0 1 auto;
+  font-size: clamp(9px, 0.62vw, 12px);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  opacity: 0.78;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.booth-name {
+  margin: 0;
+  font-size: clamp(14px, 1.12vw, 24px);
+  line-height: 1.22;
+  font-weight: var(--poster-weight, 700); /* 白名单字重参数唯一入口 */
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.booth-slogan {
+  margin: 0;
+  font-size: clamp(10px, 0.72vw, 14px);
+  line-height: 1.35;
+  opacity: 0.82;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.booth-tag {
+  margin-top: auto;
+  align-self: flex-start;
+  font-size: clamp(9px, 0.66vw, 12px);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #06121f;
+  background: var(--poster-accent, #60a5fa);
+  padding: 3px 9px;
+  border-radius: 6px;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.booth-cat {
+  position: static;
+  flex: none;
+  font-size: clamp(9px, 0.6vw, 11px);
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.72);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ============ 常驻应急逃生标识层（最高优先级） ============ */
+#safety-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--safety-z);
+  pointer-events: none; /* 层本身穿透，仅标识本体接收命中探测 */
+}
+
+.safety-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 18px;
+  background: linear-gradient(180deg, rgba(2, 24, 14, 0.94) 0%, rgba(2, 24, 14, 0.62) 68%, rgba(2, 24, 14, 0) 100%);
+}
+
+.exit-sign {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 40px;
+  padding: 0 15px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+  border: 2px solid #bbf7d0;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  box-shadow: 0 0 22px rgba(34, 197, 94, 0.65), inset 0 0 14px rgba(255, 255, 255, 0.16);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.exit-sign--center {
+  height: 44px;
+  font-size: 19px;
+  padding: 0 22px;
+  border-width: 3px;
+}
+
+.exit-sign .exit-en {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  opacity: 0.9;
+  font-weight: 700;
+}
+
+.exit-sign svg { width: 26px; height: 26px; flex: none; }
+.exit-sign--center svg { width: 30px; height: 30px; }
+
+.safety-edge {
+  position: absolute;
+  top: 58px;
+  bottom: 0;
+  width: 46px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+  padding: 14px 0;
+}
+.safety-edge--left {
+  left: 0;
+  background: linear-gradient(90deg, rgba(2, 24, 14, 0.9) 0%, rgba(2, 24, 14, 0.35) 78%, rgba(2, 24, 14, 0) 100%);
+}
+.safety-edge--right {
+  right: 0;
+  background: linear-gradient(270deg, rgba(2, 24, 14, 0.9) 0%, rgba(2, 24, 14, 0.35) 78%, rgba(2, 24, 14, 0) 100%);
+}
+
+.edge-arrow {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: #bbf7d0;
+  padding: 4px 2px;
+  border-radius: 8px;
+  background: rgba(6, 40, 24, 0.55);
+  border: 1px solid rgba(187, 247, 208, 0.35);
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.35);
+}
+.edge-arrow svg { width: 26px; height: 26px; }
+.edge-arrow span {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  writing-mode: vertical-rl;
+  line-height: 1;
+}
+
+/* ============ 底部状态 HUD 与装修入口 ============ */
+.hud {
+  position: fixed;
+  left: var(--wall-side);
+  right: var(--wall-side);
+  bottom: 6px;
+  height: 22px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  pointer-events: none;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.hud .hud-item { display: inline-flex; align-items: center; gap: 6px; }
+.hud .dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; box-shadow: 0 0 8px #34d399; }
+.hud .dot.is-warn { background: #f87171; box-shadow: 0 0 8px #f87171; }
+.hud strong { color: #d1fae5; font-weight: 700; }
+
+.studio-fab {
+  position: fixed;
+  right: 60px;
+  bottom: 12px;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(125, 211, 252, 0.5);
+  background: linear-gradient(180deg, rgba(14, 116, 144, 0.92), rgba(8, 51, 68, 0.92));
+  color: #e0f2fe;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(2, 132, 199, 0.35);
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+.studio-fab:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(2, 132, 199, 0.5); }
+.studio-fab:disabled { opacity: 0.6; cursor: wait; }
+.studio-fab svg { width: 16px; height: 16px; }
+
+.boot-fatal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: rgba(4, 8, 16, 0.92);
+  padding: 24px;
+  text-align: center;
+}
+.boot-fatal .card {
+  max-width: 520px;
+  border: 1px solid rgba(248, 113, 113, 0.5);
+  border-radius: 16px;
+  padding: 28px;
+  background: #1a0f14;
+}
+
+@media (max-width: 1280px) {
+  .wall { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  :root { --wall-side: 40px; --wall-top: 56px; }
+  .wall { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(12, minmax(0, 1fr)); gap: 6px; }
+  .exit-sign { font-size: 13px; height: 34px; padding: 0 10px; }
+  .exit-sign .exit-en { display: none; }
+  .safety-edge { width: 38px; }
+  .studio-fab { right: 46px; }
+  .hud { font-size: 10px; gap: 10px; }
+}
